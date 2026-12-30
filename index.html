@@ -224,7 +224,7 @@ footer .author{margin-top:8px;font-size:12px;opacity:.75}
     <div class="section-head">
       <div>
         <h2>🎁 幸运抽奖</h2>
-        <p class="section-desc">输入密钥解锁后即可参与抽奖。</p>
+        <p class="section-desc">输入密钥解锁后即可参与抽奖，<b style="color:var(--gold)">每人限抽一次</b>。</p>
       </div>
       <button class="btn small ghost" id="btn-admin" style="display:none">⚙ 管理奖品</button>
     </div>
@@ -251,6 +251,7 @@ footer .author{margin-top:8px;font-size:12px;opacity:.75}
         <div class="prize-input-row" style="margin-top:10px">
           <button class="btn small ghost" id="btn-copy-prizes">复制配置到代码</button>
           <button class="btn small ghost" id="btn-reset-prizes">恢复默认</button>
+          <button class="btn small ghost" id="btn-reset-draw">重置本机抽奖资格</button>
         </div>
         <p class="hint">
           提示：这里修改只保存在你自己的浏览器。点「复制配置到代码」，把生成的内容替换代码里的
@@ -415,6 +416,27 @@ setInterval(updateCountdown, 1000);
 /* ---------------- 密钥解锁 ---------------- */
 let unlocked = read('ny_unlocked', false) === true;
 let isAdmin = read('ny_admin', false) === true;
+// 抽奖结果：null 表示还没抽过，抽过后记录在这里（本机持久化）
+let drawnResult = read('ny_drawn', null);
+
+function refreshDrawState() {
+  const btn = $('#btn-draw');
+  if (!unlocked) {
+    $('#lottery-screen').textContent = '🔒 待解锁';
+    btn.disabled = false;
+    btn.textContent = '开始抽奖';
+    return;
+  }
+  if (drawnResult && drawnResult.name) {
+    $('#lottery-screen').textContent = `🎉 ${drawnResult.name}`;
+    btn.disabled = true;
+    btn.textContent = '你已抽过啦';
+  } else {
+    $('#lottery-screen').textContent = '点击开始';
+    btn.disabled = false;
+    btn.textContent = '开始抽奖';
+  }
+}
 
 function applyLockState() {
   document.body.classList.toggle('unlocked', unlocked);
@@ -422,7 +444,7 @@ function applyLockState() {
   $('#access-ok').style.display = unlocked ? 'flex' : 'none';
   $('#btn-admin').style.display = unlocked ? 'inline-block' : 'none';
   $('#prize-admin').style.display = (unlocked && isAdmin) ? 'block' : 'none';
-  if (!unlocked) $('#lottery-screen').textContent = '🔒 待解锁';
+  refreshDrawState();
 }
 function tryUnlock() {
   const input = $('#access-input');
@@ -500,6 +522,15 @@ $('#btn-reset-prizes').addEventListener('click', () => {
   store('ny_prizes', prizes);
   renderPrizes();
 });
+$('#btn-reset-draw').addEventListener('click', () => {
+  if (!confirm('重置本机的抽奖资格与中奖记录？只影响你自己这个浏览器。')) return;
+  drawnResult = null;
+  history = [];
+  localStorage.removeItem('ny_drawn');
+  store('ny_history', history);
+  renderHistory();
+  refreshDrawState();
+});
 $('#btn-copy-prizes').addEventListener('click', async () => {
   const text = 'prizes: [\n' + prizes.map((p) => `    { name: '${p.name}', count: ${p.count} }`).join(',\n') + '\n  ]';
   try {
@@ -524,6 +555,7 @@ let rolling = false;
 $('#btn-draw').addEventListener('click', () => {
   if (!unlocked) { alert('请先输入密钥解锁'); return; }
   if (rolling) return;
+  if (drawnResult) { alert('每人只能抽一次哦～你已经抽过啦'); return; }
   const available = prizes.filter((p) => p.count > 0);
   if (!available.length) { screenEl.textContent = '奖品已抽完啦 🎉'; return; }
 
@@ -551,10 +583,13 @@ $('#btn-draw').addEventListener('click', () => {
       store('ny_history', history);
       renderHistory();
 
-      screenEl.textContent = `🎉 ${chosen.name}`;
+      // 记录「已抽过」，之后无论刷新还是再点都不允许重复抽
+      drawnResult = { name: chosen.name, time };
+      store('ny_drawn', drawnResult);
+
       screenEl.classList.remove('rolling');
       rolling = false;
-      $('#btn-draw').disabled = false;
+      refreshDrawState();
       for (let i = 0; i < 3; i++) setTimeout(autoFirework, i * 200);
     }
   }, 80);
