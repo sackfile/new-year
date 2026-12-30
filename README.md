@@ -13,22 +13,3 @@
 ## 作者
 
 **郑霆喆**
-
-
-
-## 修改配置
-
-用文本编辑器打开 `index.html`，找到文件开头的 `CONFIG` 对象：
-
-```js
-const CONFIG = {
-  visitorPassword: '2027',   // 访客密钥：解锁抽奖与底部寄语
-  adminPassword: 'ztz2077',  // 管理员密码：解锁奖品编辑区
-  prizes: [                  // 默认奖品
-    { name: '奶茶一杯', count: 3 },
-    { name: '零食大礼包', count: 2 },
-    { name: '新年红包 8.8 元', count: 5 },
-    { name: '谢谢参与', count: 10 }
-  ]
-};
-```
