@@ -46,20 +46,26 @@
       <div class="lottery-screen" id="lottery-screen">点击开始</div>
       <div class="lottery-actions">
         <button class="btn primary" id="btn-draw">开始抽奖</button>
-        <button class="btn ghost" id="btn-reset-prizes">重置奖品</button>
       </div>
     </div>
 
     <div class="prize-admin">
       <h3>自定义奖品</h3>
-      <div class="prize-input-row">
-        <input type="text" id="prize-name" maxlength="20" placeholder="奖品名称，如：奶茶一杯">
-        <input type="number" id="prize-count" min="1" max="999" value="1" title="数量">
-        <button class="btn small" id="btn-add-prize">添加</button>
-      </div>
+          <div class="admin-bar">
+      <button class="btn ghost small" id="btn-admin">🔒 奖品管理</button>
+    </div>
+      
+    <div class="prize-admin" id="admin-box" hidden>
+      
       <ul class="prize-list" id="prize-list"></ul>
       <p class="hint">提示：抽中后会自动减少对应数量；数量为 0 的奖品不会再被抽中。</p>
     </div>
+            <div class="admin-actions">
+        <button class="btn ghost small" id="btn-reset-prizes">重置奖品</button>
+        <button class="btn ghost small" id="btn-share">生成分享链接</button>
+        <button class="btn ghost small" id="btn-lock">锁定管理</button>
+      </div>
+
 
     <div class="draw-history">
       <h3>中奖记录</h3>
@@ -136,3 +142,6 @@
 <script src="script.js"></script>
 </body>
 </html>
+
+.admin-bar { text-align: center; margin-bottom: 18px; }
+.admin-actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
